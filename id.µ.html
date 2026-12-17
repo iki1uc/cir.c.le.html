@@ -1,0 +1,144 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KONSTELLATION · auf · ab · zum · zurück · Tiefe + Mystery · ³ ² § ° % ~ < > = )( ?</title>
+<style>
+:root{--bg:#04060a;--s:#0b1018;--line:#1f2a38;--t:#e6efe8;--m:#8696a6;--y:#ffd11a;--g:#54e28a;--r:#ff5470}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:14px/1.5 ui-monospace,Consolas,monospace}
+.w{max-width:1150px;margin:0 auto;padding:14px}h1{font-size:20px;margin:2px 0}h2{font-size:11px;letter-spacing:.12em;color:var(--y);margin:0 0 8px}
+.p{background:var(--s);border:1px solid var(--line);border-radius:6px;padding:12px;margin-bottom:12px}.g{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;margin-top:12px}@media(max-width:900px){.g{grid-template-columns:1fr}}
+.r{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.m{color:var(--m)}.s{font-size:12px}
+button,select{font:inherit;font-size:13px;font-weight:700;background:#121a26;color:var(--t);border:1px solid var(--line);border-radius:4px;padding:8px 11px;cursor:pointer}button:hover{border-color:var(--y)}button[aria-pressed=true]{border-color:var(--y);color:var(--y)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+canvas{width:100%;aspect-ratio:1;display:block;background:#02040a;border:1px solid var(--line);border-radius:6px}
+.z button{font-size:20px;min-width:52px}.pad{display:grid;grid-template-columns:repeat(3,64px);gap:5px}.pad button{padding:10px 0}
+.ok{color:var(--g)}.no{color:var(--r)}pre{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:var(--m);max-height:170px;overflow:auto}
+.bar{height:8px;background:#02040a;border:1px solid var(--line);border-radius:99px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--y)}
+.row2{display:grid;grid-template-columns:90px 1fr 70px;gap:8px;align-items:center;font-size:12px;margin:3px 0}
+</style></head><body><div class="w">
+<div class="r" style="justify-content:space-between"><div><h1>KONSTELLATION · <span style="color:var(--y)">³ ² § ° % ~ &lt; &gt; = )( ?</span></h1>
+<div class="m s">Auf und ab (W S), links und rechts (A D), zum und zurück (Q E). Tiefe + Mystery. Jedes Zeichen ist eine Regel, die durchgesetzt wird. Die Lesart der Zeichen ist meine.</div></div>
+<div class="r"><span class="s" id="cZu">AUF</span><a href="index.html" style="color:var(--y)">← D:\9 INDEX</a></div></div>
+<div class="g"><div>
+ <div class="p"><h2>RAUM · HOME-WÜRFEL ±40 · MITTE 41</h2><canvas id="cv" width="760" height="760" aria-label="Konstellation im Würfel"></canvas>
+  <div class="s m" id="st" role="status" aria-live="polite" style="margin-top:6px">Bereit. Klick auf einen Punkt wählt ihn aus, sonst bewegen die Tasten alle.</div></div></div>
+<div>
+ <div class="p"><h2>KONSTELLATION</h2><div class="r" id="pre"></div><div class="r" style="margin-top:8px"><label class="s m" for="sel">Auswahl:</label><select id="sel" aria-label="Auswahl"></select></div></div>
+ <div class="p"><h2>BEWEGEN · 1 Taste = 1 Schritt</h2><div class="r" style="align-items:flex-start;gap:18px"><div class="pad" id="pad"></div><div class="r" style="flex-direction:column;align-items:stretch">
+  <button id="p1" type="button">PENDEL auf · ab</button><button id="p2" type="button">PENDEL zum · zurück</button><div class="r"><button id="zu" type="button">ZU</button><button id="auf" type="button">AUF</button></div></div></div>
+  <div class="r" style="margin-top:8px" id="dr"></div></div>
+ <div class="p"><h2>ZEICHEN · DURCHSETZUNG</h2><div class="r z" id="zz"></div><div id="dt" style="margin-top:10px"></div></div>
+ <div class="p"><h2>MYSTERY</h2><div class="s" id="my"></div><div class="r" style="margin-top:6px"><button id="ml" type="button">MYSTERY LÖSEN</button></div></div>
+ <div class="p"><h2>ZEUGE · angehängt, Hash-Kette</h2><pre id="zg">–</pre><div class="r" style="margin-top:6px"><button id="ex" type="button">ALS JSON</button><span class="s" id="ky"></span></div></div>
+</div></div></div>
+<script>
+"use strict";
+(function(root){
+const HOME=40,MITTE=41,TOT=10000,NH="0000000000000000";
+const cl=(x,a,b)=>Math.max(a,Math.min(b,x)),home=x=>cl(x,-HOME,HOME);
+function fnv(s,x){x>>>=0;for(let i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,16777619)>>>0;}return x.toString(16).padStart(8,"0");}
+const H=s=>fnv(s,2166136261)+fnv(s,0x9747b28c);
+function zeuge(S,t){const i=S.chain.length,v=i?S.chain[i-1].hash:NH,x="#"+i+" "+t;S.chain.push({i:i,vorher:v,hash:H(v+"|"+i+"|"+x),text:x});}
+function chainOk(S){let p=NH;return S.chain.every((e,i)=>{const ok=e.i===i&&e.vorher===p&&e.hash===H(e.vorher+"|"+e.i+"|"+e.text);p=e.hash;return ok;});}
+function note(S,t){S.log.push(t);if(S.log.length>60)S.log.shift();zeuge(S,t);}
+function stop(S,t){note(S,"HALT "+t);return{ok:false,grund:t};}
+function verteile(w){const s=w.reduce((a,b)=>a+b,0),o=w.map(x=>Math.floor(x/s*TOT));let r=TOT-o.reduce((a,b)=>a+b,0),k=0;while(r>0){o[k%o.length]++;r--;k++;}return o;}
+const GRN=["NC·OS","BIO·BOOT·RUN","GPU·KRAFT","NETZ·WURZEL","FÜHRUNG"],FELD=["A1","A2","A3","B1","X","B3","C1","C2","C3"];
+const PRESETS={
+ dreieck:()=>({name:"DREIECK",pts:[{n:"a · X · 3",x:33,y:0,z:0,w:33},{n:"b · Y · 9",x:0,y:66,z:0,w:66},{n:"c · Z · 81",x:0,y:0,z:99,w:99}]}),
+ pentagramm:()=>({name:"PENTAGRAMM",pts:GRN.map((n,g)=>{const a=(90-72*g)*Math.PI/180;return{n:n,x:Math.round(HOME*Math.cos(a)),y:Math.round(HOME*Math.sin(a)),z:0,w:1};})}),
+ neun:()=>({name:"NEUN",pts:FELD.map((n,i)=>({n:n,x:(i%3-1)*30,y:(1-Math.floor(i/3))*30,z:0,w:1}))})};
+function neu(key){const P=PRESETS[key]();const S={preset:key,name:P.name,pts:[],mitte:MITTE,yaw:0,pitch:0,zu:false,mystery:{offen:2,geloest:false,versuche:0},chain:[],log:[],ueber:{x:0,y:0,z:0},klammer:{offen:false,n:0,snap:null},pflicht:false,start:null};
+  const w=verteile(P.pts.map(p=>p.w));
+  P.pts.forEach((p,i)=>{const q={n:p.n,x:home(p.x),y:home(p.y),z:home(p.z),w:w[i],roh:[p.x,p.y,p.z]};S.pts.push(q);});
+  S.start=S.pts.map(p=>({x:p.x,y:p.y,z:p.z}));zeuge(S,"START "+P.name+" · MITTE 41 · HOME 40");
+  P.pts.forEach(p=>{const g=[["x",p.x],["y",p.y],["z",p.z]].filter(a=>home(a[1])!==a[1]);if(g.length){g.forEach(a=>{S.ueber[a[0]]++;});note(S,"§1 "+p.n+" gedeckelt: "+g.map(a=>a[0]+" "+a[1]+" → "+home(a[1])).join(", "));}});return S;}
+function regeln(S){const sum=S.pts.reduce((a,p)=>a+p.w,0);
+  return[{id:"§1",t:"Jede Koordinate liegt zwischen −40 und 40 (HOME 40: f(x) = min(x,40))",ok:S.pts.every(p=>[p.x,p.y,p.z].every(v=>Math.abs(v)<=HOME))},
+   {id:"§2",t:"MITTE 41 steht fest und gehört keinem Punkt",ok:S.mitte===MITTE},
+   {id:"§3",t:"Mystery bleibt offen: gehalten, nicht gelöst",ok:S.mystery.geloest===false&&S.mystery.offen>=1},
+   {id:"§4",t:"Zeuge-Kette unversehrt",ok:chainOk(S)},
+   {id:"§5",t:"Summe der Anteile = 100 %",ok:sum===TOT},
+   {id:"§6",t:"= f(f(x)) = f(x) für jede Koordinate (keine NaN)",ok:S.pts.every(p=>[p.x,p.y,p.z].every(v=>home(home(v))===home(v)))},
+   {id:"§7",t:"< Jede Koordinate ist echt kleiner als MITTE 41",ok:S.pts.every(p=>[p.x,p.y,p.z].every(v=>Math.abs(v)<MITTE))},
+   {id:"§8",t:"= Name = Funktion: jeder Punkt hat einen eigenen, nicht leeren Namen",ok:S.pts.every(p=>typeof p.n==="string"&&p.n.trim()!=="")&&new Set(S.pts.map(p=>p.n)).size===S.pts.length}];}
+function sperre(S,zug){if(S.zu)return"ZU = ROOT. Nur AUF macht wieder auf.";const v=regeln(S).find(r=>!r.ok);if(v)return v.id+" verletzt: "+v.t+". Kein Zug.";if(zug&&S.pflicht&&!S.klammer.offen)return") Klammer-Pflicht: erst ) auf. Kein Zug außerhalb der Klammer.";return null;}
+const MAP={W:["y",1],S:["y",-1],A:["x",-1],D:["x",1],Q:["z",1],E:["z",-1]};
+function schritt(S,k,ziel){const m=MAP[String(k).toUpperCase()],idx=(ziel==null||ziel<0)?S.pts.map((_,i)=>i):[ziel];let b=0,g=0;
+  idx.forEach(i=>{const p=S.pts[i],n=p[m[0]]+m[1],c=home(n);if(c!==n){g++;S.ueber[m[0]]++;}if(c!==p[m[0]]){p[m[0]]=c;b++;}});if(S.klammer.offen)S.klammer.n++;return{bewegt:b,gedeckelt:g};}
+function bewege(S,k,ziel){if(!MAP[String(k).toUpperCase()])return{ok:false,grund:"unbekannte Taste"};if(ziel!=null&&ziel>=0&&!S.pts[ziel])return{ok:false,grund:"Ziel fehlt"};
+  const g=sperre(S,true);if(g)return stop(S,g);const r=schritt(S,k,ziel);
+  note(S,"MOVE "+String(k).toUpperCase()+" "+((ziel==null||ziel<0)?"alle":S.pts[ziel].n)+": "+r.bewegt+" bewegt"+(r.gedeckelt?", "+r.gedeckelt+" an der Grenze (§1)":""));return{ok:true,bewegt:r.bewegt,gedeckelt:r.gedeckelt};}
+function pendel(S,art){const q=art==="ab"?["W","S"]:art==="zz"?["Q","E"]:null;if(!q)return{ok:false,grund:"unbekannte Art"};const g=sperre(S,true);if(g)return stop(S,g);let n=0,gk=0;
+  [[q[0],10],[q[1],20],[q[0],10]].forEach(a=>{for(let i=0;i<a[1];i++){gk+=schritt(S,a[0],null).gedeckelt;n++;}});
+  note(S,"PENDEL "+(art==="ab"?"auf · ab":"zum · zurück")+": "+n+" Schritte, "+gk+" Mal an der Grenze (§1)");return{ok:true,schritte:n,gedeckelt:gk};}
+function drehe(S,dy,dp){const g=sperre(S);if(g)return stop(S,g);S.yaw=(((S.yaw+dy)%360)+360)%360;S.pitch=cl(S.pitch+dp,-90,90);note(S,"° yaw "+S.yaw+" · pitch "+S.pitch);return{ok:true};}
+function anteil(S,i,d){const g=sperre(S);if(g)return stop(S,g);const p=S.pts[i];if(!p)return{ok:false,grund:"Ziel fehlt"};const o=S.pts.filter((_,j)=>j!==i);
+  if(d>0){const q=o.reduce((a,b)=>b.w>a.w?b:a),t=Math.min(d,q.w);if(t===0)return stop(S,"% kein Anteil zu übertragen");p.w+=t;q.w-=t;note(S,"% "+p.n+" +"+t/100+" von "+q.n);return{ok:true,bewegt:t};}
+  const q=o.reduce((a,b)=>b.w<a.w?b:a),t=Math.min(-d,p.w);if(t===0)return stop(S,"% kein Anteil zu übertragen");p.w-=t;q.w+=t;note(S,"% "+p.n+" −"+t/100+" an "+q.n);return{ok:true,bewegt:t};}
+function normalisiere(S){const w=verteile(S.pts.map(p=>p.w).some(x=>x>0)?S.pts.map(p=>p.w):S.pts.map(()=>1));S.pts.forEach((p,i)=>{p.w=w[i];});note(S,"% normalisiert auf 100");return{ok:true};}
+function loeseMystery(S){S.mystery.versuche++;return stop(S,"§3 Mystery: gehalten, nicht gelöst (Versuch "+S.mystery.versuche+")");}
+function zuMachen(S){S.zu=true;note(S,"ZU gemacht = ROOT");return{ok:true};}
+function aufMachen(S){S.zu=false;note(S,"AUF gemacht");return{ok:true};}
+function klammerAuf(S){if(S.klammer.offen)return stop(S,") schon offen");S.klammer={offen:true,n:0,snap:S.pts.map(p=>({x:p.x,y:p.y,z:p.z}))};note(S,") auf: Zug beginnt");return{ok:true};}
+function klammerZu(S){if(!S.klammer.offen)return stop(S,"( keine Klammer offen");const k=S.klammer;let m=0;S.pts.forEach((p,i)=>{if(p.x!==k.snap[i].x||p.y!==k.snap[i].y||p.z!==k.snap[i].z)m++;});S.klammer={offen:false,n:0,snap:null};note(S,"( zu: "+k.n+" Schritte, "+m+" Punkte verändert");return{ok:true,schritte:k.n,veraendert:m};}
+function pflicht(S,an){S.pflicht=!!an;note(S,") Klammer-Pflicht "+(S.pflicht?"an":"aus"));return{ok:true};}
+function gleichStart(S){let n=0;S.pts.forEach((p,i)=>{if(p.x===S.start[i].x&&p.y===S.start[i].y&&p.z===S.start[i].z)n++;});return{gleich:n,von:S.pts.length};}
+function abweichung(S){let s=0,mx=0,mv=0;S.pts.forEach((p,i)=>{const d=Math.hypot(p.x-S.start[i].x,p.y-S.start[i].y,p.z-S.start[i].z);s+=d;mx=Math.max(mx,d);if(d>0)mv++;});return{mittel:Math.round(s/S.pts.length*10)/10,max:Math.round(mx*10)/10,bewegt:mv};}
+function zumStart(S){const g=sperre(S,true);if(g)return stop(S,g);S.pts.forEach((p,i)=>{p.x=S.start[i].x;p.y=S.start[i].y;p.z=S.start[i].z;});if(S.klammer.offen)S.klammer.n++;note(S,"~ zurück zum Start");return{ok:true};}
+function metriken(S){const e=a=>{const v=S.pts.map(p=>p[a]);return Math.max.apply(null,v)-Math.min.apply(null,v);},x=e("x"),y=e("y"),z=e("z"),V=x*y*z;
+  return{ex:x,ey:y,ez:z,V:V,HB:x*y,BT:x*z,HT:y*z,anteilV:Math.round(V/Math.pow(2*HOME,3)*10000)/100,alleAchsen:x>0&&y>0&&z>0};}
+function proj(p,yaw,pitch){const a=yaw*Math.PI/180,b=pitch*Math.PI/180,cy=Math.cos(a),sy=Math.sin(a),cp=Math.cos(b),sp=Math.sin(b);
+  const x=p.x*cy+p.z*sy,z1=-p.x*sy+p.z*cy;return{x:x,y:p.y*cp-z1*sp,z:p.y*sp+z1*cp};}
+root.KON={HOME:HOME,MITTE:MITTE,TOT:TOT,PRESETS:Object.keys(PRESETS),MAP:MAP,neu:neu,regeln:regeln,bewege:bewege,pendel:pendel,drehe:drehe,anteil:anteil,normalisiere:normalisiere,loeseMystery:loeseMystery,zuMachen:zuMachen,aufMachen:aufMachen,klammerAuf:klammerAuf,klammerZu:klammerZu,pflicht:pflicht,gleichStart:gleichStart,abweichung:abweichung,zumStart:zumStart,metriken:metriken,proj:proj,chainOk:chainOk};
+})(typeof globalThis!=="undefined"?globalThis:this);
+</script>
+<script>
+"use strict";
+(function(){
+const K=window.KON,$=id=>document.getElementById(id),W=760,CX=380,CY=380,SC=7,COL=["#ff5470","#ffd11a","#54e28a","#35e6ff","#b388ff","#ff9f43","#9be15d","#f78fb3","#74b9ff"];
+let S=K.neu("dreieck"),sel=-1,zeichen="§";
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;};
+const pct=w=>(w/100).toFixed(2).replace(".",",")+" %";
+function P(x,y,z){const r=K.proj({x:x,y:y,z:z},S.yaw,S.pitch),f=700/(700-r.z*SC);return{x:CX+r.x*SC*f,y:CY-r.y*SC*f,f:f,z:r.z};}
+function zeichne(){const c=$("cv").getContext("2d");c.clearRect(0,0,W,W);c.lineCap="round";c.font="12px monospace";c.textAlign="center";
+  const h=K.HOME,E=[[-h,-h,-h],[h,-h,-h],[h,h,-h],[-h,h,-h],[-h,-h,h],[h,-h,h],[h,h,h],[-h,h,h]];
+  c.fillStyle="rgba(255,209,26,.05)";c.beginPath();[[-h,-h,0],[h,-h,0],[h,h,0],[-h,h,0]].forEach((q,i)=>{const p=P(q[0],q[1],q[2]);i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y);});c.closePath();c.fill();
+  c.strokeStyle="#2a3a4c";c.lineWidth=1;[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]].forEach(e=>{const a=P.apply(null,E[e[0]]),b=P.apply(null,E[e[1]]);c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();});
+  c.strokeStyle="#3a5068";c.beginPath();for(let i=0;i<=48;i++){const a=i/48*Math.PI*2,p=P(h*Math.cos(a),0,h*Math.sin(a));i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y);}c.stroke();
+  [[[-h,0,0],[h,0,0],"links","rechts"],[[0,-h,0],[0,h,0],"ab","auf"],[[0,0,-h],[0,0,h],"zurück","zum"]].forEach(a=>{const p=P.apply(null,a[0]),q=P.apply(null,a[1]);c.strokeStyle="#4a627a";c.beginPath();c.moveTo(p.x,p.y);c.lineTo(q.x,q.y);c.stroke();c.fillStyle="#8696a6";c.fillText(a[2],p.x,p.y+14);c.fillText(a[3],q.x,q.y-8);});
+  c.fillStyle="#ffd11a";c.font="bold 18px monospace";let t=P(0,0,h);c.fillText("³",t.x+14,t.y+6);t=P(h,h,0);c.fillText("²",t.x+10,t.y-6);t=P(h,h,-h);c.fillText("§",t.x+12,t.y-6);t=P(h,0,0);c.fillText("°",t.x+14,t.y+14);t=P(-h,0,0);c.fillText("~",t.x-14,t.y-4);t=P(-h,-h,h);c.fillText("<",t.x-10,t.y+4);t=P(h,-h,h);c.fillText(">",t.x+10,t.y+4);t=P(-h,h,-h);c.fillText("=",t.x-10,t.y-4);t=P(-h,h,h);c.fillStyle=S.klammer.offen?"#ffd11a":"#566a80";c.fillText(S.klammer.offen?")":"(",t.x-10,t.y-6);c.fillStyle="#ffd11a";c.font="12px monospace";
+  const o=P(0,0,0);c.fillStyle="#ffd11a";c.beginPath();c.arc(o.x,o.y,5,0,7);c.fill();c.fillText("41",o.x,o.y-10);c.strokeStyle="#b388ff";c.setLineDash([4,4]);c.beginPath();c.arc(o.x,o.y,22,0,7);c.stroke();c.setLineDash([]);c.fillStyle="#b388ff";c.fillText("M ? offen "+S.mystery.offen,o.x,o.y+38);
+  S.pts.map((p,i)=>({p:p,i:i,q:P(p.x,p.y,p.z)})).sort((a,b)=>a.q.z-b.q.z).forEach(d=>{const q=d.q,col=COL[d.i%COL.length];c.fillStyle=col;c.globalAlpha=.55+.45*Math.min(1,Math.max(0,(d.q.z+h)/(2*h)));c.beginPath();c.arc(q.x,q.y,Math.max(4,6*q.f),0,7);c.fill();c.globalAlpha=1;
+    if(d.i===sel){c.strokeStyle="#fff";c.lineWidth=2;c.beginPath();c.arc(q.x,q.y,Math.max(4,6*q.f)+5,0,7);c.stroke();c.lineWidth=1;}c.fillStyle="#e6efe8";c.fillText(d.p.n+" "+pct(d.p.w),q.x,q.y-12);});}
+function liste(){const s=$("sel");s.replaceChildren();const a=el("option","","ALLE");a.value="-1";s.appendChild(a);S.pts.forEach((p,i)=>{const o=el("option","",(i+1)+" · "+p.n);o.value=String(i);s.appendChild(o);});s.value=String(sel);}
+function detail(){const d=$("dt");d.replaceChildren();const m=K.metriken(S);
+  if(zeichen==="³"){[["Raum V = Δx · Δy · Δz = "+m.ex+" · "+m.ey+" · "+m.ez+" = "+m.V+" Einheiten³"],["Anteil am HOME-Würfel (80³): ~ "+String(m.anteilV).replace(".",",")+" %"],["Tiefe T (zum/zurück) = Δz = "+m.ez],["Alle drei Achsen belegt: "+(m.alleAchsen?"ja":"nein, die Konstellation ist flach")]].forEach(x=>d.appendChild(el("div","s",x[0])));}
+  else if(zeichen==="²"){[["Breite × Höhe = "+m.HB],["Breite × Tiefe = "+m.BT],["Höhe × Tiefe = "+m.HT]].forEach(x=>d.appendChild(el("div","s",x[0])));}
+  else if(zeichen==="§"){K.regeln(S).forEach(r=>{const x=el("div","s");x.appendChild(el("b",r.ok?"ok":"no",(r.ok?"✓ ":"✗ ")+r.id+" "));x.appendChild(document.createTextNode(r.t));d.appendChild(x);});}
+  else if(zeichen==="°"){d.appendChild(el("div","s","yaw "+S.yaw+"° · pitch "+S.pitch+"°. Yaw läuft modulo 360, Pitch wird bei ±90° gedeckelt. Knöpfe drehen in 90°- und 60°-Schritten."));}
+  else if(zeichen==="~"){const a=K.abweichung(S);d.appendChild(el("div","s","~ Abweichung vom Start (Mittel): "+String(a.mittel).replace(".",",")+" Einheiten · größte: "+String(a.max).replace(".",",")+" · "+a.bewegt+" von "+S.pts.length+" Punkten bewegt. ~ steht, weil Mittelwert und Rundung nur ungefähr sind."));const b=el("button","","~ ZURÜCK ZUM START");b.type="button";b.addEventListener("click",()=>aus(K.zumStart(S)));d.appendChild(b);}
+  else if(zeichen==="<"){const mx=Math.max.apply(null,S.pts.map(p=>Math.max(Math.abs(p.x),Math.abs(p.y),Math.abs(p.z))));d.appendChild(el("div","s","< größter Betrag einer Koordinate: "+mx+" < MITTE 41 (Abstand "+(K.MITTE-mx)+"). Nichts erreicht die MITTE."));const o=S.pts.map(p=>p).sort((a,b)=>a.z-b.z);let t="";o.forEach((p,i)=>{t+=(i?(o[i-1].z<p.z?" < ":" = "):"")+p.n+" ("+p.z+")";});d.appendChild(el("div","s m","Tiefe von hinten nach vorn: "+t));}
+  else if(zeichen===">"){const u=S.ueber,an=S.pts.filter(p=>[p.x,p.y,p.z].some(v=>Math.abs(v)===K.HOME)).length;d.appendChild(el("div","s","> Überschreitungen gemeldet und gedeckelt: x "+u.x+" · y "+u.y+" · z "+u.z+" (Summe "+(u.x+u.y+u.z)+"). Kein Wert größer als 40 wird gespeichert."));d.appendChild(el("div","s m","Auf der Grenze 40: "+an+" von "+S.pts.length+" Punkten."));}
+  else if(zeichen==="="){const g=K.gleichStart(S),f=K.regeln(S),sum=S.pts.reduce((a,p)=>a+p.w,0);[["= gleich dem Start: "+g.gleich+" von "+g.von+" Punkten"],["= f(f(x)) = f(x) für alle Koordinaten: "+(f[5].ok?"✓":"✗")],["= Summe der Anteile = 100 %: "+(sum===K.TOT?"✓":"✗")],["= Name = Funktion: "+S.pts.length+" Namen, "+(f[7].ok?"alle eindeutig ✓":"doppelt oder leer ✗")]].forEach(x=>d.appendChild(el("div","s",x[0])));}
+  else if(zeichen===")("){const k=S.klammer;d.appendChild(el("div","s",(k.offen?") AUF: Zug läuft, "+k.n+" Schritte bisher":"( ZU: keine Klammer offen")+" · Klammer-Pflicht: "+(S.pflicht?"an":"aus")));const r=el("div","r");[[") AUF",()=>K.klammerAuf(S)],["( ZU",()=>K.klammerZu(S)]].forEach(a=>{const b=el("button","",a[0]);b.type="button";b.addEventListener("click",()=>aus(a[1]()));r.appendChild(b);});const l=el("label","s"),c=el("input");c.type="checkbox";c.checked=S.pflicht;c.addEventListener("change",()=>aus(K.pflicht(S,c.checked)));l.appendChild(c);l.appendChild(document.createTextNode(" Klammer-Pflicht: Züge nur zwischen ) und ("));d.appendChild(r);d.appendChild(l);}
+  else if(zeichen==="?"){const y=S.mystery;[["? Unbekannt: Mystery offen "+y.offen+" (gehalten, nicht gelöst)"],["? 7. Achse: unbekannt, wird nicht berechnet, kein Raten"],["Versuche, es zu lösen: "+y.versuche+" · jeder endet mit HALT (§3)"]].forEach(x=>d.appendChild(el("div","s",x[0])));}
+  else{S.pts.forEach((p,i)=>{const r=el("div","row2");r.appendChild(el("span","",p.n));const b=el("div","bar"),f=el("i");f.style.width=(p.w/100)+"%";b.appendChild(f);r.appendChild(b);r.appendChild(el("span","",pct(p.w)));d.appendChild(r);});
+    const sum=S.pts.reduce((a,p)=>a+p.w,0),n=el("div","s","Summe "+pct(sum)+(sum===K.TOT?" ✓":" ✗ Zug gesperrt bis normalisiert"));d.appendChild(n);
+    const r=el("div","r");[["+1 %",100],["−1 %",-100]].forEach(a=>{const b=el("button","",a[0]);b.type="button";b.disabled=sel<0;b.addEventListener("click",()=>aus(K.anteil(S,sel,a[1])));r.appendChild(b);});const nb=el("button","","NORMALISIEREN");nb.type="button";nb.addEventListener("click",()=>aus(K.normalisiere(S)));r.appendChild(nb);d.appendChild(r);
+    if(sel<0)d.appendChild(el("div","s m","Für +1 % / −1 % erst einen Punkt wählen."));}}
+function aus(r){if(r&&r.ok===false)$("st").textContent="HALT · "+r.grund;else if(r&&r.gedeckelt)$("st").textContent="Zug ok, "+r.gedeckelt+" an der Grenze (§1).";else $("st").textContent="Zug ok.";neuZeichnen();}
+function neuZeichnen(){zeichne();detail();$("cZu").textContent=S.zu?"ZU = ROOT":"AUF";const y=S.mystery;$("my").textContent="M = ? · offen "+y.offen+" · Versuche zu lösen: "+y.versuche+". Tiefe + Mystery: die Tiefe ist messbar, das Mystery bleibt gehalten, nicht gelöst.";
+  $("zg").textContent=S.chain.slice(-10).map(e=>e.hash.slice(0,8)+" ← "+e.vorher.slice(0,6)+"  "+e.text).join("\n");$("ky").textContent="Kette "+(K.chainOk(S)?"unversehrt":"BESCHÄDIGT")+" · "+S.chain.length+" Einträge";
+  [...$("zz").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.z===zeichen?"true":"false"));}
+K.PRESETS.forEach(k=>{const b=el("button","",k.toUpperCase());b.type="button";b.addEventListener("click",()=>{S=K.neu(k);sel=-1;liste();$("st").textContent=S.name+" geladen. "+S.log.filter(x=>x.indexOf("§1")===0).join(" · ");neuZeichnen();});$("pre").appendChild(b);});
+[["Q","zum"],["W","auf"],["E","zurück"],["A","links"],["S","ab"],["D","rechts"]].forEach(a=>{const b=el("button","",a[0]);b.type="button";b.title=a[1];b.setAttribute("aria-label",a[1]);b.addEventListener("click",()=>aus(K.bewege(S,a[0],sel)));$("pad").appendChild(b);});
+[["−90°",-90,0],["+90°",90,0],["+60°",0,60],["−60°",0,-60],["0°",null,null]].forEach(a=>{const b=el("button","",a[0]);b.type="button";b.addEventListener("click",()=>{if(a[1]===null){aus(K.drehe(S,-S.yaw,-S.pitch));}else aus(K.drehe(S,a[1],a[2]));});$("dr").appendChild(b);});
+["³","²","§","°","%","~","<",">","=",")(","?"].forEach(z=>{const b=el("button","",z);b.type="button";b.dataset.z=z;b.setAttribute("aria-label","Zeichen "+z);b.addEventListener("click",()=>{zeichen=z;neuZeichnen();});$("zz").appendChild(b);});
+$("p1").addEventListener("click",()=>aus(K.pendel(S,"ab")));$("p2").addEventListener("click",()=>aus(K.pendel(S,"zz")));$("zu").addEventListener("click",()=>aus(K.zuMachen(S)));$("auf").addEventListener("click",()=>aus(K.aufMachen(S)));
+$("ml").addEventListener("click",()=>aus(K.loeseMystery(S)));
+$("sel").addEventListener("change",e=>{sel=Number(e.target.value);neuZeichnen();});
+$("ex").addEventListener("click",()=>{const t=JSON.stringify({preset:S.name,home:K.HOME,mitte:K.MITTE,punkte:S.pts,kette:K.chainOk(S)?"unversehrt":"beschädigt",zeuge:S.chain},null,2);try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"application/json"}));a.download="konstellation-zeuge.json";a.click();}catch(e){$("zg").textContent=t;}});
+$("cv").addEventListener("click",e=>{const r=$("cv").getBoundingClientRect(),s=W/r.width,x=(e.clientX-r.left)*s,y=(e.clientY-r.top)*s;let h=-1,d=16;S.pts.forEach((p,i)=>{const q=P(p.x,p.y,p.z),k=Math.hypot(q.x-x,q.y-y);if(k<d){d=k;h=i;}});sel=h;liste();neuZeichnen();});
+document.addEventListener("keydown",e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target&&e.target.tagName;if(t==="INPUT"||t==="SELECT"||t==="TEXTAREA")return;if(e.key===")"){e.preventDefault();aus(K.klammerAuf(S));return;}if(e.key==="("){e.preventDefault();aus(K.klammerZu(S));return;}const k=String(e.key).toUpperCase();if(k.length===1&&"WASDQE".indexOf(k)>=0){e.preventDefault();aus(K.bewege(S,k,sel));}});
+liste();neuZeichnen();
+})();
+</script></body></html>
